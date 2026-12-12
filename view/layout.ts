@@ -25,6 +25,3 @@ export function panesFor({ narrow, selected, open }: { narrow: boolean; selected
     second: detail ? "detail" : narrow ? "none" : "hint",
   };
 }
-
-/** What Back, and Escape, do. Narrow: the list comes back with the item still highlighted. Wide: there is no list to come back to, so the item is let go. */
-export const afterBack = (narrow: boolean): "keep-highlight" | "deselect" => (narrow ? "keep-highlight" : "deselect");

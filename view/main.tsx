@@ -8,7 +8,7 @@ import { Connect, Problem } from "./connect.tsx";
 import { Detail } from "./detail.tsx";
 import { Spinner } from "./icons.tsx";
 import { List, shownRows } from "./list.tsx";
-import { afterBack, isNarrow, panesFor } from "./layout.ts";
+import { isNarrow, panesFor } from "./layout.ts";
 import { SheetView } from "./sheets.tsx";
 import viewStyles from "./view.css" with { type: "text" };
 
@@ -60,8 +60,13 @@ function useKeys(tab: Tab | null, rows: ListItem[]) {
       const at = rows.findIndex((row) => row.kind === tab.selected?.kind && row.number === tab.selected.number);
       const move = (by: number) => {
         const next = rows[Math.min(rows.length - 1, Math.max(0, at + by))];
-        if (next) tab.select(next, tab.detailOpen);
-        requestAnimationFrame(() => document.querySelector(".row.selected")?.scrollIntoView({ block: "nearest" }));
+        const listInView = tab.narrow && !tab.detailOpen;
+        if (next) tab.select(next, !listInView);
+        requestAnimationFrame(() => {
+          const row = document.querySelector<HTMLElement>(".row.selected");
+          row?.scrollIntoView({ block: "nearest" });
+          if (listInView) row?.focus({ preventScroll: true });
+        });
       };
       const actions: Record<string, () => void> = {
         j: () => move(1),
@@ -160,8 +165,8 @@ function App() {
         if (item) void send({ kind: "open", item: item.kind, number: item.number }).catch(() => {});
       },
       back() {
-        if (afterBack(narrow) === "deselect") this.select(null);
-        else setDetailOpen(false);
+        if (narrow) setDetailOpen(false);
+        else this.select(null);
       },
       openNumber(itemKind, number) {
         const known = Object.values(state.lists)

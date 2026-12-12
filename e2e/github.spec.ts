@@ -361,4 +361,27 @@ test("on a phone-width screen the list and the detail take turns, and Back retur
     await expect(row(page, 409)).toBeFocused();
     expect(await tab(page).locator(".list").evaluate((list) => list.scrollTop)).toBe(120);
   });
+
+  await test.step("j moves the focus with the highlight, so Enter opens the highlighted item", async () => {
+    await page.keyboard.press("j");
+    await expect(row(page, 412)).toHaveClass(/selected/);
+    await expect(row(page, 412)).toBeFocused();
+    await expect(tab(page).locator(".detail")).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(tab(page).locator(".detail")).toHaveAttribute("aria-label", "Pull request 412");
+  });
+
+  await test.step("an item picked with the keyboard at wide width stays open when the frame narrows", async () => {
+    const frame = page.locator(".canvas-panel:visible .canvas-frame.workspace-tab iframe");
+    await frame.evaluate((element: HTMLElement) => (element.style.width = ""));
+    await expect(app).toHaveClass(/wide/);
+    await page.keyboard.press("Escape");
+    await expect(tab(page).locator(".empty-detail")).toBeVisible();
+    await page.keyboard.press("j");
+    await expect(tab(page).locator(".detail:not(.empty-detail)")).toHaveCount(1);
+    await frame.evaluate((element: HTMLElement) => (element.style.width = "390px"));
+    await expect(app).toHaveClass(/narrow/);
+    await expect(tab(page).locator(".detail")).toHaveCount(1);
+    await expect(tab(page).locator(".list")).toBeHidden();
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { afterBack, isNarrow, NARROW_PX, panesFor } from "../view/layout.ts";
+import { isNarrow, NARROW_PX, panesFor } from "../view/layout.ts";
 
 describe("the width that switches to one pane at a time", () => {
   test("phone widths are narrow, and side by side starts at 640 px", () => {
@@ -29,17 +29,5 @@ describe("which pane shows", () => {
 
   test("narrow with the detail open: the detail, and the list kept mounted but hidden", () => {
     expect(panesFor({ narrow: true, selected: true, open: true })).toEqual({ list: "hidden", second: "detail" });
-  });
-});
-
-describe("back", () => {
-  test("narrow: Back returns to the list and keeps the item highlighted", () => {
-    expect(afterBack(true)).toBe("keep-highlight");
-    expect(panesFor({ narrow: true, selected: true, open: false })).toEqual({ list: "shown", second: "none" });
-  });
-
-  test("wide: there is no list to return to, so the item is let go and the hint shows", () => {
-    expect(afterBack(false)).toBe("deselect");
-    expect(panesFor({ narrow: false, selected: false, open: false })).toEqual({ list: "shown", second: "hint" });
   });
 });
