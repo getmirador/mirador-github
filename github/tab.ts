@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { WorkspaceTab, WorkspaceTabContext } from "../mirador/api.ts";
 import { branchPrArgs, checkoutArgs, countsArgs, labelsArgs, listArgs, problemOf, repoMetaArgs, searchTypesArgs, teamsArgs, viewArgs, viewerArgs, writeArgs } from "./gh.ts";
 import {
@@ -26,6 +26,10 @@ import { ProgramMissing, spawnRunner, type Ran, type Runner } from "./run.ts";
 
 const KEPT_LISTS = 12;
 const KEPT_DETAILS = 20;
+
+/** Without running git: a `.git` in the folder or a folder above it, as a workspace opened in a part of a repository has. */
+const isInGitRepository = (folder: string): boolean =>
+  existsSync(join(folder, ".git")) || (dirname(folder) !== folder && isInGitRepository(dirname(folder)));
 
 /** Problems that keep gh from answering anything, which the whole tab shows, rather than the list that met them. */
 const BLOCKING: GhProblem["code"][] = ["not-installed", "not-signed-in"];
@@ -123,9 +127,9 @@ export class GitHubTab implements WorkspaceTab<TabState> {
     return isRepo(stored) ? stored : null;
   }
 
-  /** Cheap, as Mirador asks at every switch to the workspace: a git repository, or one the user connected by hand. */
+  /** Cheap, as Mirador asks at every switch to the workspace: in a git repository, or one the user connected by hand. */
   shows(context: WorkspaceTabContext) {
-    return this.connectionOf(context) !== null || existsSync(join(context.workspace.folder, ".git"));
+    return this.connectionOf(context) !== null || isInGitRepository(context.workspace.folder);
   }
 
   async state(context: WorkspaceTabContext): Promise<TabState> {

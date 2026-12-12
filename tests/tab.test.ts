@@ -53,6 +53,13 @@ describe("connecting a workspace", () => {
     expect(tab.shows({ ...context, workspace: { ...context.workspace, folder: tmpdir() } })).toBe(false);
   });
 
+  test("shows in a workspace opened in a folder inside a git repository", () => {
+    const { tab, context } = setUp();
+    const inside = join(context.workspace.folder, "packages", "app");
+    mkdirSync(inside, { recursive: true });
+    expect(tab.shows({ ...context, workspace: { ...context.workspace, folder: inside } })).toBe(true);
+  });
+
   test("checks gh can see the repository, then keeps it with its labels, people and merge methods", async () => {
     const { state, act } = setUp();
     expect(await act({ kind: "connect", repo: "acme/widgets" })).toEqual({ connected: { host: "github.com", owner: "acme", name: "widgets" } });

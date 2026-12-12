@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { helpers, startHostWithThisPlugin, type TestHost } from "./mirador.ts";
@@ -303,5 +303,18 @@ test("a workspace connects to its GitHub repository, and its issues and pull req
     gh.change((state) => (state.signedIn = true));
     await tab(page).getByRole("button", { name: "Try again" }).click();
     await expect(row(page, 412)).toBeVisible();
+  });
+
+  await test.step("a workspace opened in a folder inside the repository gets the tab too, and offers the repository's remote", async () => {
+    const { addWorkspaceFromSidebar, workspaceCard } = helpers();
+    const inside = join(host.projectDir, "packages", "app");
+    mkdirSync(inside, { recursive: true });
+    await addWorkspaceFromSidebar(page, inside, "github · opencode");
+    const previousUrl = page.url();
+    await workspaceCard(page, inside).getByRole("button", { name: "+ New conversation" }).click();
+    await expect(page).not.toHaveURL(previousUrl);
+    await gitHubToggle(page).click();
+    await expect(tab(page).getByRole("heading", { name: "Connect this workspace to GitHub" })).toBeVisible();
+    await expect(tab(page).getByRole("radio", { name: /acme\/widgets/ })).toBeChecked();
   });
 });
