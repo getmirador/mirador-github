@@ -1,6 +1,6 @@
 # GitHub for Mirador
 
-A [Mirador](https://github.com/sodre90/mirador) plugin: the issues and pull requests of a workspace's GitHub repository, in a tab beside the chat, where you find them, read them, act on them and hand them to the agent.
+A [Mirador](https://github.com/getmirador/mirador) plugin: the issues and pull requests of a workspace's GitHub repository, in a tab beside the chat, where you find them, read them, act on them and hand them to the agent.
 
 ![A pull request beside the list, with its failing check](docs/checks.png)
 
@@ -19,7 +19,7 @@ A [Mirador](https://github.com/sodre90/mirador) plugin: the issues and pull requ
 
 Everything goes through the [GitHub CLI](https://cli.github.com) signed in on your computer (`gh auth login`); the plugin keeps no tokens. It needs Mirador with plugin API 7.
 
-To install it, add `https://github.com/sodre90/mirador-github.git` in Settings → Plugins.
+To install it, add `https://github.com/getmirador/mirador-github.git` in Settings → Plugins.
 
 ## Developing
 
