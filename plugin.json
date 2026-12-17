@@ -2,8 +2,8 @@
   "name": "github",
   "title": "GitHub",
   "icon": "icon.svg",
-  "version": "0.2.7",
-  "api": 7,
+  "version": "0.3.0",
+  "api": 39,
   "canvas": { "host": "host.ts", "view": "dist/view.js" },
   "build": "bun install --frozen-lockfile && bun run build"
 }

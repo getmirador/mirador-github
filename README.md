@@ -17,7 +17,7 @@ A [Mirador](https://github.com/getmirador/mirador) plugin: the issues and pull r
 
 ![A workspace's own text for the review prompt](docs/prompts.png)
 
-Everything goes through the [GitHub CLI](https://cli.github.com) signed in on your computer (`gh auth login`); the plugin keeps no tokens. It needs Mirador with plugin API 7.
+Everything goes through the [GitHub CLI](https://cli.github.com) signed in on your computer (`gh auth login`); the plugin keeps no tokens. Workspace repository links, saved views, filter preferences, and custom prompts export and import through Mirador's **Settings › Export and import** (Plugin API 39).
 
 To install it, add `https://github.com/getmirador/mirador-github.git` in Settings → Plugins.
 

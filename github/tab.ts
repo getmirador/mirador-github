@@ -110,6 +110,10 @@ export class GitHubTab implements WorkspaceTab<TabState> {
 
   constructor(private readonly run: Runner = spawnRunner) {}
 
+  resetWorkspace(workspaceId: string) {
+    this.caches.delete(workspaceId);
+  }
+
   private cacheOf(context: WorkspaceTabContext) {
     const known = this.caches.get(context.workspace.id);
     if (known) return known;
