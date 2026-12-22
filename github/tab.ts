@@ -419,14 +419,19 @@ export class GitHubTab implements WorkspaceTab<TabState> {
     return { done: true, ...(created !== null && { number: created }) };
   }
 
-  private async checkout(context: WorkspaceTabContext, number: number, evenIfChanged: boolean): Promise<CheckoutReply> {
-    const repo = this.connected(context);
+  private async uncommittedFiles(context: WorkspaceTabContext): Promise<string[]> {
     const status = await this.run("git", ["status", "--porcelain"], { cwd: context.workspace.folder });
-    const changedFiles = status.stdout
+    if (status.code !== 0) throw new Error(`Nothing was checked out: git couldn't say whether this folder has uncommitted changes. ${status.stderr.trim()}`.trim());
+    return status.stdout
       .split("\n")
       .map((line) => line.slice(3).trim())
       .filter(Boolean);
-    if (changedFiles.length > 0 && !evenIfChanged) return { checkedOut: false, changedFiles };
+  }
+
+  private async checkout(context: WorkspaceTabContext, number: number, evenIfChanged: boolean): Promise<CheckoutReply> {
+    const repo = this.connected(context);
+    const changedFiles = evenIfChanged ? [] : await this.uncommittedFiles(context);
+    if (changedFiles.length > 0) return { checkedOut: false, changedFiles };
     try {
       await this.gh(context, repo, checkoutArgs(repo, number));
     } catch (error) {

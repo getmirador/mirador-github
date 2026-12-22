@@ -14,6 +14,8 @@ interface Git {
   remotes: string;
   branch: string;
   changes: string;
+  /** What git says when it can't tell the status. */
+  statusFails?: string;
 }
 
 function setUp(git: Partial<Git> = {}) {
@@ -25,7 +27,7 @@ function setUp(git: Partial<Git> = {}) {
     if (program === "gh") return github.answer(args);
     if (args[0] === "remote") return { code: 0, stdout: repoGit.remotes, stderr: "" };
     if (args[0] === "branch") return { code: 0, stdout: `${repoGit.branch}\n`, stderr: "" };
-    if (args[0] === "status") return { code: 0, stdout: repoGit.changes, stderr: "" };
+    if (args[0] === "status") return repoGit.statusFails ? { code: 128, stdout: "", stderr: `${repoGit.statusFails}\n` } : { code: 0, stdout: repoGit.changes, stderr: "" };
     return { code: 1, stdout: "", stderr: "unknown git command" };
   };
   const folder = mkdtempSync(join(tmpdir(), "mirador-github-"));
@@ -201,6 +203,15 @@ describe("the user's actions", () => {
     repoGit.branch = "fix-resize";
     expect(await act({ kind: "checkout", number: 405, evenIfChanged: true })).toEqual({ checkedOut: true, branch: "fix-resize" });
     expect(github.checkedOut).toBe(405);
+  });
+
+  test("checking out stops when git can't say whether files are uncommitted, unless the user goes on anyway", async () => {
+    const { act, github, repoGit } = setUp({ statusFails: "fatal: index file corrupt" });
+    await act({ kind: "connect", repo: "acme/widgets" });
+    await expect(act({ kind: "checkout", number: 405, evenIfChanged: false })).rejects.toThrow("whether this folder has uncommitted changes. fatal: index file corrupt");
+    expect(github.checkedOut).toBeNull();
+    repoGit.branch = "fix-resize";
+    expect(await act({ kind: "checkout", number: 405, evenIfChanged: true })).toEqual({ checkedOut: true, branch: "fix-resize" });
   });
 
   test("views the user saves are kept for the workspace and counted with the built-in ones", async () => {
