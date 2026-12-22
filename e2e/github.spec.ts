@@ -21,6 +21,7 @@ test.afterAll(async () => {
 
 const tab = (page: Page) => page.frameLocator(".canvas-panel:visible .canvas-frame.workspace-tab iframe");
 const sheet = (page: Page) => tab(page).getByRole("dialog");
+const tabFrame = (page: Page) => page.locator(".canvas-panel:visible .canvas-frame.workspace-tab iframe");
 const gitHubToggle = (page: Page) => page.locator(".canvas-panel:visible .workspace-tab-toggle", { hasText: "GitHub" });
 /** With GITHUB_SCREENSHOTS naming a folder, the canvas pane as the step leaves it, for the README and the plugin store. */
 const shoot = async (page: Page, name: string) => {
@@ -48,7 +49,7 @@ test("a workspace connects to its GitHub repository, and its issues and pull req
     await gitHubToggle(page).click();
     await expect(tab(page).getByRole("heading", { name: "Connect this workspace to GitHub" })).toBeVisible();
     await expect(tab(page).getByRole("radio", { name: /acme\/widgets/ })).toBeChecked();
-    await helpers().untilFramePainted(page, page.locator(".canvas-panel:visible .canvas-frame.workspace-tab iframe"));
+    await helpers().untilFramePainted(page, tabFrame(page));
     await tab(page).getByRole("button", { name: "Connect" }).click();
     await expect(row(page, 412)).toContainText("Reorder queued messages by dragging");
     await expect(tab(page).getByRole("tab", { name: /Pull requests/ }).locator(".count")).toHaveText("3");
@@ -145,8 +146,10 @@ test("a workspace connects to its GitHub repository, and its issues and pull req
     const handOff = detail.getByRole("button", { name: "More ways to hand it to the agent" });
     const more = detail.getByRole("button", { name: "More", exact: true });
     const previous = page.viewportSize()!;
-    await page.setViewportSize({ width: 1200, height: previous.height });
+    // The tab is then about 650 px wide; below 640 px the detail takes the list's place.
+    await page.setViewportSize({ width: 1450, height: previous.height });
     try {
+      await helpers().untilFramePainted(page, tabFrame(page));
       await expect(tab(page).locator(".list")).toBeVisible();
       await expect(detail).toBeVisible();
       const bounds = async () =>
@@ -177,6 +180,7 @@ test("a workspace connects to its GitHub repository, and its issues and pull req
       await more.click();
     } finally {
       await page.setViewportSize(previous);
+      await helpers().untilFramePainted(page, tabFrame(page));
     }
   });
 
@@ -329,9 +333,10 @@ test("on a phone-width screen the list and the detail take turns, and Back retur
   await expect(page).not.toHaveURL(previousUrl);
   await gitHubToggle(page).click();
   // Mirador's own window stays desktop-sized, which hides the canvas at phone width. The view only reads its frame's width, so narrowing the frame is what a phone WebView would give it.
-  await page.locator(".canvas-panel:visible .canvas-frame.workspace-tab iframe").evaluate((frame: HTMLElement) => (frame.style.width = "390px"));
+  await tabFrame(page).evaluate((frame: HTMLElement) => (frame.style.width = "390px"));
   const app = tab(page).locator(".app");
   await expect(app).toHaveClass(/narrow/);
+  await helpers().untilFramePainted(page, tabFrame(page));
   await tab(page).getByRole("tab", { name: /Pull requests/ }).click();
   await tab(page).getByRole("button", { name: /^All open/ }).click();
   await expect(row(page, 409)).toBeVisible();
